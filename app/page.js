@@ -1,94 +1,94 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
 
-export default function Home() {
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import "./homepage.css"; // CSS file we’ll create
+
+// Change this to your API Gateway base URL
+const API_BASE = "https://keg5501013.execute-api.us-east-1.amazonaws.com/dev"
+export default function Homepage() {
+  const [featuredMentors, setFeaturedMentors] = useState([]);
+  const [workshops, setWorkshops] = useState([]);
+
+  useEffect(() => {
+    const fetchMentors = async () => {
+      try {
+        const res = await axios.get(`${API_BASE}/mentors?featured=true`);
+        setFeaturedMentors(res.data.mentors || []);
+      } catch (err) {
+        console.error("Error fetching mentors", err);
+      }
+    };
+
+    const fetchWorkshops = async () => {
+      try {
+        const res = await axios.get(`${API_BASE}/classes?featured=true`);
+        setWorkshops(res.data.classes || []);
+      } catch (err) {
+        console.error("Error fetching workshops", err);
+      }
+    };
+
+    fetchMentors();
+    fetchWorkshops();
+  }, []);
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+    <div className="homepage">
+      {/* Hero Section */}
+      <section className="hero">
+        <div className="hero-content">
+          <h1 className="hero-title">Find the Right Mentor for Your Journey</h1>
+          <p className="hero-subtitle">
+            Explore skills and knowledge from experienced mentors
+          </p>
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+        <div className="hero-img">🎓</div>
+      </section>
+
+      {/* Featured Mentors */}
+      <section className="section">
+        <h2 className="section-title">Featured Mentors</h2>
+        <div className="card-grid">
+          {featuredMentors.map((m) => (
+            <div className="card" key={m.uid}>
+              {m.photoURL ? (
+                <img src={m.photoURL} alt={m.displayName} className="card-img" />
+              ) : (
+                <div className="avatar">{m.displayName?.charAt(0)}</div>
+              )}
+              <h3 className="card-title">{m.displayName}</h3>
+              <p className="card-headline">{m.headline}</p>
+              <p className="card-rating">
+                ★ {m.avgRating || m.stats?.avgRating || "N/A"}
+              </p>
+              <p className="card-location">{m.city || "Online"}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Workshops */}
+      <section className="section alt-bg">
+        <h2 className="section-title">Workshops You Can Join</h2>
+        <div className="card-grid">
+          {workshops.map((w) => (
+            <div className="card" key={w.classId}>
+              <div className="workshop-icon">📚</div>
+              <h3 className="card-title">{w.title}</h3>
+              <p className="card-sub">Mentor: {w.mentorName}</p>
+              <p className="card-sub">Format: {w.format}</p>
+              <p className="card-price">
+                {w.perSessionRate ? `£${w.perSessionRate}` : "Free"}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="footer">
+        <p>© 2025 Roots & Wings – A Learning Platform</p>
       </footer>
     </div>
   );
